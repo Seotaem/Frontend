@@ -1,10 +1,13 @@
 from flask import Flask, render_template, request, jsonify
+from flask_cors import CORS
 from fashn_tryon import run_tryon
 import os, base64, time
 from PIL import Image
 from io import BytesIO
 
+
 app = Flask(__name__)
+CORS(app)
 
 TOP_DIR = "static/tops"
 BOTTOM_DIR = "static/bottoms"
@@ -15,7 +18,7 @@ os.makedirs(RESULT_DIR, exist_ok=True)
 
 @app.route("/")
 def index():
-    return render_template("index.html")
+    return jsonify({"message": "Flask backend is running"})
 
 @app.route("/capture")
 def capture_page():
@@ -89,6 +92,10 @@ def result_page():
         return "Result image not found", 404
     return render_template("result.html", result_image=image_path)
 
+@app.route("/api/hello")
+def hello():
+    return jsonify({"message": "안녕 React! Flask가 잘 연결됐어 👋"})
+
 if __name__ == "__main__":
     # 외부 접속 + HTTPS
-    app.run(host="0.0.0.0", port=5000, debug=True, ssl_context=('cert.pem','key.pem'))
+    app.run(host="0.0.0.0", port=5000, debug=True)
